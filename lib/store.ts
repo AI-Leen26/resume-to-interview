@@ -31,8 +31,9 @@ export function save(s: Saved): boolean {
     localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch { return false; }
 }
 
+/** Removes all of the candidate's work. The invite code is kept, so they can start again without the link. */
 export function clearAll() {
-  try { localStorage.removeItem(KEY); localStorage.removeItem(INVITE); } catch { /* storage is blocked, so nothing was saved */ }
+  try { localStorage.removeItem(KEY); } catch { /* storage is blocked, so nothing was saved */ }
 }
 
 /** The invite code comes from the shared link: https://.../?invite=CODE */

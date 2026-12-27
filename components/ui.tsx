@@ -104,7 +104,7 @@ export function DeleteData() {
     <div className="mt-12 border-t border-line pt-4">
       {!asking ? <TextButton onClick={() => setAsking(true)}>Delete my data</TextButton> : (
         <div role="group" aria-label="Delete my data">
-          <p className="font-semibold">Delete everything saved in this browser? This cannot be undone.</p>
+          <p className="font-semibold">Delete your CV details, answers and everything made from them? This cannot be undone. Only your invite code stays saved in this browser.</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Button look="danger" onClick={deleteEverything}>Yes, delete my data</Button>
             <Button look="quiet" autoFocus onClick={() => setAsking(false)}>Keep my data</Button>
