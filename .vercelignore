@@ -1,0 +1,12 @@
+# Never sent to Vercel. The key and invite code are added there separately.
+.env
+.env.*
+.tools
+.claude
+practice-log.json
+scripts
+tests
+vitest.config.mts
+PROMPT.md
+start.sh
+go-live.sh
