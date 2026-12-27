@@ -1,9 +1,10 @@
 "use client";
 import { useRef, useState } from "react";
+import { contact } from "@/lib/config/contact";
 import { market } from "@/lib/config/market";
 import { jobSearchUrl, suggestedTitle } from "@/lib/jobSearch";
 import { useApp } from "../state";
-import { buttonClass, Card, Field, Frame } from "../ui";
+import { Button, buttonClass, Card, Field, Frame } from "../ui";
 
 export function Jobs() {
   const { saved, update, go, clean } = useApp();
@@ -11,20 +12,24 @@ export function Jobs() {
   const [title, setTitle] = useState(saved.jobSearch?.title ?? suggestedTitle(saved.roles[0]?.title ?? ""));
   const [location, setLocation] = useState(saved.jobSearch?.location ?? "");
   const [error, setError] = useState("");
-  const link = useRef<HTMLAnchorElement>(null);
+  const leaving = useRef<HTMLDialogElement>(null);
   const url = jobSearchUrl(clean(title), clean(location));
   const keep = () => update({ jobSearch: { title: clean(title), location: clean(location) } });
 
+  const search = () => {
+    if (!url) return setError("Enter a job title to search for.");
+    keep();
+    leaving.current?.showModal();
+  };
+  const close = () => leaving.current?.close();
+
   return (
+    <>
     <Frame step={5} title="Search for your next role" onBack={() => { keep(); go(saved.interviewPrep ? "interview" : "cv"); }}
       intro={`Enter a job title and location. We open the results on ${board} in a new tab, so your work here stays open.`}
-      action={
-        <a ref={link} href={url ?? market.jobBoard.searchUrl} target="_blank" rel="noopener noreferrer" className={buttonClass()}
-          onClick={(e) => { if (!url) { e.preventDefault(); setError("Enter a job title to search for."); } else keep(); }}>
-          Search on {board}<span className="sr-only"> (opens in a new tab)</span>
-        </a>}>
+      action={<Button onClick={search} aria-haspopup="dialog">Search on {board}</Button>}>
       <Card>
-        <div className="space-y-5" onBlur={keep} onKeyDown={(e) => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) link.current?.click(); }}>
+        <div className="space-y-5" onBlur={keep} onKeyDown={(e) => { if (e.key === "Enter" && e.target instanceof HTMLInputElement) { e.preventDefault(); search(); } }}>
           <Field label="Job title" value={title} error={error} onChange={(v) => { setTitle(v); setError(""); }} />
           <Field label="Location (optional)" hint="A town, city, region or “remote”." value={location} onChange={setLocation} />
         </div>
@@ -32,5 +37,21 @@ export function Jobs() {
       <p className="text-muted">We pass only this job title and location to {board}. Your {market.cv} and answers are not shared. {board} has its own privacy and cookie settings.</p>
       <p className="text-muted">Found a role you like? Copy its job description and bring it back here to prepare for the interview.</p>
     </Frame>
+    <dialog ref={leaving} aria-labelledby="leaving-title" onClick={(e) => { if (e.target === e.currentTarget) close(); }}
+      className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg bg-white p-0 text-ink backdrop:bg-ink/60">
+      <div className="space-y-4 p-6">
+        <h2 id="leaving-title" className="text-xl font-semibold">You are leaving Resume to Interview</h2>
+        <p>We hope you have found it useful. {board} opens in a new tab, and your work stays saved here.</p>
+        {contact.email && <p>You can connect with the team at <strong className="break-words">{contact.email}</strong>.</p>}
+        <div className="flex flex-col gap-3 pt-1">
+          <a href={url ?? market.jobBoard.searchUrl} target="_blank" rel="noopener noreferrer" className={buttonClass()} onClick={close}>
+            Continue to {board}<span className="sr-only"> (opens in a new tab)</span>
+          </a>
+          {contact.email && <a href={`mailto:${contact.email}?subject=${encodeURIComponent(contact.subject)}`} className={buttonClass("quiet")}>Email the team</a>}
+          <Button look="quiet" onClick={close}>Stay here</Button>
+        </div>
+      </div>
+    </dialog>
+    </>
   );
 }
