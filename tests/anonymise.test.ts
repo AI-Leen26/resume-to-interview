@@ -34,6 +34,11 @@ describe("automatic removal", () => {
   it("does not remove everyday words that match a name", () => {
     expect(redact("Mark will grant a price", { ...emptyRedactor(), name: "Mark Grant" })).toBe("[Name] will grant a price");
   });
+  it("keeps job words that match a surname, but hides the person", () => {
+    const sami = { ...emptyRedactor(), name: "Sami Sales" };
+    expect(redact("Sami Sales\nSenior Sales Lead, 214% of sales quota. Sami won. S. Sales signed. Ms Sales agreed.", sami))
+      .toBe("[Name]\nSenior Sales Lead, 214% of sales quota. [Name] won. [Name] signed. [Name] agreed.");
+  });
   it("cleans whole requests but not ids", () => {
     expect(redactDeep({ id: "f1", factIds: ["f1"], text: "Rowan at Kestrelway" }, r)).toEqual({ id: "f1", factIds: ["f1"], text: "[Name] at [Employer 1]" });
   });

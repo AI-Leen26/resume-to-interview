@@ -59,6 +59,9 @@ const EVERYDAY = new Set(("mark grant will may rose bill rob frank grace hope jo
   "case art drew pat sue gene miles rich sterling faith june april august summer major marshall carter mason butler " +
   "power strong sharp bright small little rice cross stone bond cash penny gray grey read park wells holder").split(" "));
 
+// Names that are also the vocabulary of every sales CV. Alone they are left as they are; with a first name, initial or title they are hidden.
+const JOB_WORDS = new Set("sales account accounts business commercial manager director".split(" "));
+
 const LEGAL = /[\s,]+(?:ltd|limited|plc|llp|inc|llc|gmbh|corp|corporation|co|company|holdings|group|uk)\.?$/i;
 const GENERIC = new Set(("the a an first national british global general united royal international european american " +
   "advanced new north south east west northern southern eastern western great premier direct digital smart prime " +
@@ -144,7 +147,9 @@ export function redact(input: string, r: Redactor): string {
       t = replacePhrase(t, `${parts[0][0]}. ${last}`, "[Name]", true);
       t = replacePhrase(t, `${parts[0][0]} ${last}`, "[Name]", true);
     }
-    parts.forEach((p) => { t = replacePhrase(t, p, "[Name]", EVERYDAY.has(p.toLowerCase())); });
+    parts.filter((p) => JOB_WORDS.has(p.toLowerCase())).forEach((p) =>
+      ["Mr", "Mrs", "Ms", "Miss", "Mx", "Dr"].forEach((title) => { t = replacePhrase(t, `${title} ${p}`, "[Name]", true); t = replacePhrase(t, `${title}. ${p}`, "[Name]", true); }));
+    parts.filter((p) => !JOB_WORDS.has(p.toLowerCase())).forEach((p) => { t = replacePhrase(t, p, "[Name]", EVERYDAY.has(p.toLowerCase())); });
     t = t.replace(/\[Name\](?:[ \t]+\[Name\])+/g, "[Name]");
   }
 
