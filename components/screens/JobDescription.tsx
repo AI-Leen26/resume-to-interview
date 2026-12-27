@@ -54,7 +54,7 @@ export function JobDescription() {
   if (!checking) {
     return (
       <Frame key="add" step={4} error={error} title="Add the job description" onBack={back}
-        intro="Paste the full text or choose a file. It is read on your device, and you check it before anything is sent."
+        intro="We use it to work out the questions you are likely to face. Paste the full text or choose a file. It is read on your device, and you check it before anything is sent."
         action={<Button disabled={reading} onClick={() => {
           if (text.replace(/\s/g, "").length < 40) return setError("Please paste the full job description, or choose a file.");
           setChecking(true);

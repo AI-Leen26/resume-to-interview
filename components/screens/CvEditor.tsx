@@ -19,6 +19,8 @@ export function CvEditor() {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Until the CV is downloaded, that is the main button. Afterwards the next step is.
+  const [downloaded, setDownloaded] = useState(!!saved.interviewPrep);
 
   useEffect(() => setError(""), [cv]); // a fixed line clears the old message
 
@@ -50,7 +52,7 @@ export function CvEditor() {
   };
   const word = async () => {
     setError("");
-    try { await downloadWord(cv, roles); } catch { setError("We could not create the Word file. Please try again."); }
+    try { await downloadWord(cv, roles); setDownloaded(true); } catch { setError("We could not create the Word file. Please try again."); }
   };
 
   const lines = (list: Claim[], key: string, label: string, roleId: string | null) => (
@@ -78,18 +80,18 @@ export function CvEditor() {
       <Frame error={error} step={3} wide title={`Your executive ${market.cv}`} onBack={() => go("proposition")}
         intro="Read every line as if a board member will ask you about it. Edit one section at a time."
         action={busy ? <Working label={`Redrafting your ${market.cv}`} /> : cv.confirmed ? <>
-          <Button onClick={word}>Download for Word</Button>
-          <Button look="quiet" onClick={() => window.print()}>Print or save as PDF</Button></> :
-          <Button onClick={() => {
+          <Button key="next" look={downloaded ? "main" : "quiet"} onClick={() => go(saved.interviewPrep ? "interview" : "job")}>{saved.interviewPrep ? "Next: my interview questions" : "Next: prepare for interview"}</Button>
+          <Button key="download" look={downloaded ? "quiet" : "main"} onClick={word}>{downloaded ? "Download again" : "Download for Word"}</Button></> :
+          <Button key="confirm" onClick={() => {
             if (flagged) return setError(`Please check the ${flagged === 1 ? "line" : `${flagged} lines`} marked “Check this line” first.`);
-            setError(""); setSection(""); update((s) => ({ cv: { ...s.cv!, confirmed: true } }));
+            setError(""); setSection(""); setDownloaded(false); update((s) => ({ cv: { ...s.cv!, confirmed: true } }));
           }}>Confirm this is accurate</Button>}>
         {cv.confirmed && <Notice live><p className="font-semibold">Your {market.cv} is ready.</p>
-          <p>It still contains placeholders such as [Name] and [Employer 1]. Download it, open it in Word and replace them with your real details. To send a PDF, save one from Word once you have done that.</p></Notice>}
+          <p>It still contains placeholders such as [Name] and [Employer 1]. Download it, open it in Word and replace them with your real details. To send a PDF, save one from Word once you have done that.</p>
+          <TextButton onClick={() => window.print()}>Print or save as PDF with placeholders</TextButton></Notice>}
         {cv.confirmed && <Card>
           <h2 className="text-xl font-semibold">Next, prepare for an interview</h2>
-          <p className="mt-1 text-muted">Add a job description to see likely questions, with talking points from your own evidence.</p>
-          <Button look="quiet" className="mt-4 w-full sm:w-auto" onClick={() => go(saved.interviewPrep ? "interview" : "job")}>{saved.interviewPrep ? "Return to my interview questions" : "Add a job description"}</Button>
+          <p className="mt-1 text-muted">Add a job description to see likely questions, with talking points from your own evidence. Use the Next button at the bottom of the screen.</p>
           <p className="mt-4 text-muted">No role in mind yet?</p>
           <TextButton onClick={() => go("jobs")}>Search for jobs</TextButton>
         </Card>}
